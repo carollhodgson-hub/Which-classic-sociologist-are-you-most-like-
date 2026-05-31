@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Adjective Table</title>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; background-color: black; color: white; }
+        table { width: 60%; margin: auto; border-collapse: collapse; color: white; border: 1px solid black; }
+        th, td { padding: 5px; border: 1px solid black; cursor: pointer; font-size: 14px; }
+        th { background-color: black; color: white; }
+        td:nth-child(1) { background-color: lightcoral;color: black;  }
+        td:nth-child(2) { background-color: lemonchiffon; color: black; }
+        td:nth-child(3) { background-color: lightgreen; color: black; }
+        .definition-box { margin-top: 20px; padding: 20px; border: 1px solid #ccc; display: none; color: white; background-color: #333; font-size: 18px; width: 50%; margin: auto; }
+    </style>
+    <script>
+        const definitions = {
+            "Self-reliant": "Confident in one's abilities and independent.",
+            "Defends own beliefs": "Standing firm in one's convictions.",
+            "Independent": "Not reliant on others for support.",
+            "Athletic": "Physically active and strong.",
+            "Assertive": "Confidently self-assured.",
+            "Strong personality": "Having a distinctive and confident character.",
+            "Forceful": "Strong and assertive in expressing opinions.",
+            "Analytical": "Able to examine things critically and in detail.",
+            "Leadership ability": "Capable of guiding and influencing others.",
+            "Willing to take risks": "Open to new challenges and adventures.",
+            "Makes decisions easily": "Able to make choices without hesitation.",
+            "Self-sufficient": "Able to function independently without needing help.",
+            "Dominant": "Exerting control or influence over others.",
+            "Masculine": "Traditionally associated with men.",
+            "Willing to take a stand": "Not afraid to express opinions and defend beliefs.",
+            "Aggressive": "Bold and forceful in actions.",
+            "Acts like a leader": "Naturally assumes leadership roles and responsibilities.",
+            "Individualistic": "Independent and self-reliant in thinking and actions.",
+            "Competitive": "Striving to win or be the best.",
+            "Ambitious": "Having a strong desire for success or achievement.",
+            "Yielding": "Inclined to give in or comply.",
+            "Cheerful": "Noticeably happy and optimistic.",
+            "Shy": "Timid in the presence of others.",
+            "Affectionate": "Showing warmth and fondness.",
+            "Flatterable": "Easily pleased by compliments.",
+            "Loyal": "Faithful and devoted.",
+            "Feminine": "Marked by or having qualities traditionally associated with women.",
+            "Sympathetic": "Showing compassion and understanding.",
+            "Sensitive to others’ needs": "Aware of and considerate towards others' feelings.",
+            "Understanding": "Comprehending and being empathetic towards others.",
+            "Compassionate": "Showing deep care and concern for others.",
+            "Eager to soothe hurt feelings": "Quick to comfort and calm others.",
+            "Soft-spoken": "Speaking in a gentle and quiet manner.",
+            "Warm": "Friendly and affectionate.",
+            "Tender": "Gentle and kind in nature.",
+            "Gullible": "Easily deceived or tricked.",
+            "Childlike": "Having qualities of a child, such as innocence.",
+            "Does not use harsh language": "Speaks in a polite and gentle manner.",
+            "Loves children": "Enjoys being around and caring for children.",
+            "Gentle": "Soft and mild in temperament or behavior.",                                              
+            "Helpful": "Providing assistance or support to others.",
+            "Moody": "Subject to frequent changes in mood.",
+            "Conscientious": "Diligent and careful in work or duties.",
+            "Theatrical": "Expressive and dramatic in behavior.",
+            "Happy": "Feeling joy and satisfaction.",
+            "Unpredictable": "Not easily foreseen or expected.",
+            "Reliable": "Suitable or fit to be relied on.",
+            "Jealous": "Feeling envy towards others' advantages.",
+            "Truthful": "Telling or disposed to tell the truth.",
+            "Secretive": "Tending to keep things private.",
+            "Sincere": "Genuine and truthful in actions and speech.",
+            "Conceited": "Having an excessively high opinion of oneself.",
+            "Likable": "Easily liked or pleasant to be around.",
+            "Solemn": "Serious and formal in manner.",
+            "Friendly": "Kind and pleasant towards others.",
+            "Inefficient": "Not achieving maximum productivity or effectiveness.",
+            "Adaptable": "Able to adjust to new conditions easily.",
+            "Unsystematic": "Lacking organization and structure.",
+            "Tactful": "Skilled in handling difficult situations without offending others.",
+            "Conventional": "Following traditional ways and accepted standards."
+        };
+        
+        function showDefinition(adjective) {
+            const definitionBox = document.getElementById("definition-box");
+            definitionBox.style.display = "block";
+            definitionBox.innerHTML = `<strong>${adjective}:</strong> ${definitions[adjective] || "Definition not available."}`;
+        }
+    </script>
+</head>
+<body>
+    <h2>Bem’s Adjectives of Masculinity, Femininity, and Androgyny</h2>
+    <table>
+        <tr><th>Masculine</th><th>Feminine</th><th>Androgynous</th></tr>
+        <script>
+            const masculine = ["Self-reliant", "Defends own beliefs", "Independent", "Athletic", "Assertive", "Strong personality", "Forceful", "Analytical", "Leadership ability", "Willing to take risks", "Makes decisions easily", "Self-sufficient", "Dominant", "Masculine", "Willing to take a stand", "Aggressive", "Acts like a leader", "Individualistic", "Competitive", "Ambitious"];
+            const feminine = ["Yielding", "Cheerful", "Shy", "Affectionate", "Flatterable", "Loyal", "Feminine", "Sympathetic", "Sensitive to others’ needs", "Understanding", "Compassionate", "Eager to soothe hurt feelings", "Soft-spoken", "Warm", "Tender", "Gullible", "Childlike", "Does not use harsh language", "Loves children", "Gentle"];
+            const androgynous = ["Helpful", "Moody", "Conscientious", "Theatrical", "Happy", "Unpredictable", "Reliable", "Jealous", "Truthful", "Secretive", "Sincere", "Conceited", "Likable", "Solemn", "Friendly", "Inefficient", "Adaptable", "Unsystematic", "Tactful", "Conventional"];
+            
+            for (let i = 0; i < 20; i++) {
+                document.write(`<tr>
+                    <td onclick="showDefinition('${masculine[i]}')">${masculine[i]}</td>
+                    <td onclick="showDefinition('${feminine[i]}')">${feminine[i]}</td>
+                    <td onclick="showDefinition('${androgynous[i]}')">${androgynous[i]}</td>
+                </tr>`);
+            }
+        </script>
+    </table>
+    <div id="definition-box" class="definition-box"></div>
+</body>
+</html>

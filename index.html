@@ -279,6 +279,129 @@
       transition:width .35s ease;
     }
 
+    .class-dashboard {
+      background:
+        radial-gradient(circle at 8% 12%, rgba(245,200,76,.30), transparent 24%),
+        radial-gradient(circle at 92% 8%, rgba(231,221,247,.55), transparent 28%),
+        linear-gradient(145deg, #f7fffc, #fff9ed);
+      border:2px solid rgba(111,183,167,.25);
+    }
+
+    .dashboard-intro {
+      display:flex;
+      flex-wrap:wrap;
+      align-items:center;
+      justify-content:space-between;
+      gap:14px;
+      margin-bottom:18px;
+    }
+
+    .class-total {
+      min-width:150px;
+      text-align:center;
+      color:white;
+      background:linear-gradient(135deg, var(--navy), var(--blue));
+      border-radius:22px;
+      padding:14px 20px;
+      box-shadow:var(--shadow);
+    }
+
+    .class-total strong { display:block; font-size:2.25rem; line-height:1; }
+    .class-total span { font-size:.9rem; font-weight:700; }
+
+    .leader-banner {
+      background:white;
+      color:var(--navy);
+      border:2px solid var(--gold);
+      border-radius:18px;
+      padding:14px 16px;
+      margin:14px 0 18px;
+      font-size:1.08rem;
+      font-weight:800;
+      box-shadow:0 6px 16px rgba(32,58,95,.08);
+    }
+
+    .tally-grid {
+      display:grid;
+      grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));
+      gap:14px;
+    }
+
+    .tally-card {
+      --person-color:var(--teal);
+      background:white;
+      border:2px solid color-mix(in srgb, var(--person-color) 48%, white);
+      border-top:9px solid var(--person-color);
+      border-radius:20px;
+      padding:16px;
+      box-shadow:0 7px 18px rgba(32,58,95,.09);
+      transition:transform .18s ease, box-shadow .18s ease;
+    }
+
+    .tally-card.is-leading {
+      transform:translateY(-4px);
+      box-shadow:0 12px 25px rgba(32,58,95,.18);
+    }
+
+    .tally-top {
+      display:flex;
+      align-items:center;
+      gap:12px;
+      min-height:70px;
+    }
+
+    .tally-icon {
+      flex:0 0 58px;
+      height:58px;
+      display:grid;
+      place-items:center;
+      border-radius:18px;
+      background:color-mix(in srgb, var(--person-color) 18%, white);
+      font-size:2rem;
+    }
+
+    .tally-name { color:var(--navy); font-weight:900; line-height:1.15; }
+    .tally-tagline { color:#566575; font-size:.82rem; line-height:1.25; margin-top:4px; }
+
+    .tally-count {
+      text-align:center;
+      color:var(--navy);
+      font-size:2.5rem;
+      font-weight:900;
+      line-height:1;
+      margin:14px 0 10px;
+    }
+
+    .class-bar-wrap {
+      height:13px;
+      overflow:hidden;
+      border-radius:999px;
+      background:#edf1f7;
+      margin-bottom:13px;
+    }
+
+    .class-bar {
+      height:100%;
+      width:0%;
+      border-radius:999px;
+      background:var(--person-color);
+      transition:width .3s ease;
+    }
+
+    .tally-controls { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+    .tally-button {
+      border:0;
+      border-radius:14px;
+      min-height:44px;
+      font:inherit;
+      font-size:1.25rem;
+      font-weight:900;
+      cursor:pointer;
+    }
+    .tally-add { background:var(--person-color); color:#14202b; }
+    .tally-subtract { background:#edf1f7; color:var(--navy); }
+    .tally-button:hover, .tally-button:focus { filter:brightness(.96); outline:3px solid rgba(32,58,95,.18); }
+
     .hidden { display:none; }
 
     .footer-note {
@@ -354,6 +477,30 @@
 
       <div class="controls">
         <button class="tool-button" onclick="resetQuiz()">Take Again</button>
+      </div>
+    </section>
+
+    <section class="section class-dashboard" id="classDashboard">
+      <div class="dashboard-intro">
+        <div>
+          <span class="badge">Live classroom visual</span>
+          <h2>Who Does Our Class Think Like?</h2>
+          <p>Ask students for their top result, then tap <strong>+</strong> once for each student. Use <strong>−</strong> to correct a tally.</p>
+        </div>
+        <div class="class-total" aria-live="polite">
+          <strong id="classTotal">0</strong>
+          <span>students counted</span>
+        </div>
+      </div>
+
+      <div class="leader-banner" id="leaderBanner" aria-live="polite">
+        Add the first result to reveal your class's leading sociologist.
+      </div>
+
+      <div class="tally-grid" id="tallyGrid"></div>
+
+      <div class="controls">
+        <button class="tool-button secondary" onclick="resetClassTally()">Reset Class Results</button>
       </div>
     </section>
 
@@ -548,6 +695,11 @@
     let currentQuestion = 0;
     let scores = {};
     let history = [];
+    const classColors = {
+      marx:'#ef7d7d', durkheim:'#65c4ad', weber:'#f2bd48', martineau:'#b797e8',
+      dubois:'#729ee8', addams:'#f49bbb', mead:'#6fc7df', goffman:'#f09a59'
+    };
+    let classTallies = {};
 
     function initializeScores() {
       scores = {};
@@ -684,8 +836,77 @@
       });
     }
 
+    function initializeClassTallies() {
+      Object.keys(sociologists).forEach(key => classTallies[key] = 0);
+    }
+
+    function renderTallyGrid() {
+      const grid = document.getElementById('tallyGrid');
+      grid.innerHTML = '';
+      Object.entries(sociologists).forEach(([key, person]) => {
+        const card = document.createElement('article');
+        card.className = 'tally-card';
+        card.id = `tally-${key}`;
+        card.style.setProperty('--person-color', classColors[key]);
+        card.innerHTML = `
+          <div class="tally-top">
+            <div class="tally-icon" aria-hidden="true">${person.icon}</div>
+            <div>
+              <div class="tally-name">${person.name}</div>
+              <div class="tally-tagline">${person.tagline}</div>
+            </div>
+          </div>
+          <div class="tally-count" id="count-${key}" aria-live="polite">0</div>
+          <div class="class-bar-wrap"><div class="class-bar" id="bar-${key}"></div></div>
+          <div class="tally-controls">
+            <button class="tally-button tally-subtract" onclick="changeClassTally('${key}', -1)" aria-label="Subtract one from ${person.name}">−</button>
+            <button class="tally-button tally-add" onclick="changeClassTally('${key}', 1)" aria-label="Add one to ${person.name}">+</button>
+          </div>`;
+        grid.appendChild(card);
+      });
+      updateClassDashboard();
+    }
+
+    function changeClassTally(key, amount) {
+      classTallies[key] = Math.max(0, classTallies[key] + amount);
+      updateClassDashboard();
+    }
+
+    function updateClassDashboard() {
+      const entries = Object.entries(classTallies);
+      const total = entries.reduce((sum, entry) => sum + entry[1], 0);
+      const max = Math.max(0, ...entries.map(entry => entry[1]));
+      document.getElementById('classTotal').textContent = total;
+
+      entries.forEach(([key, value]) => {
+        document.getElementById(`count-${key}`).textContent = value;
+        document.getElementById(`bar-${key}`).style.width = total ? `${Math.round((value / total) * 100)}%` : '0%';
+        document.getElementById(`tally-${key}`).classList.toggle('is-leading', max > 0 && value === max);
+      });
+
+      const banner = document.getElementById('leaderBanner');
+      if (!total) {
+        banner.textContent = "Add the first result to reveal your class's leading sociologist.";
+        return;
+      }
+      const leaders = entries.filter(entry => entry[1] === max).map(entry => sociologists[entry[0]]);
+      if (leaders.length === 1) {
+        banner.textContent = `${leaders[0].icon} Our class currently thinks most like ${leaders[0].name} — ${max} of ${total} students.`;
+      } else {
+        banner.textContent = `We have a tie: ${leaders.map(person => `${person.icon} ${person.name}`).join(' and ')} each have ${max} students.`;
+      }
+    }
+
+    function resetClassTally() {
+      if (!window.confirm('Reset all class totals to zero?')) return;
+      initializeClassTallies();
+      updateClassDashboard();
+    }
+
     initializeScores();
+    initializeClassTallies();
     renderSociologistGrid();
+    renderTallyGrid();
   </script>
 </body>
 </html>
